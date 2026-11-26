@@ -1,0 +1,55 @@
+name: Auto-Update Profile Stats
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+  create:
+  delete:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout profile repo
+        uses: actions/checkout@v4
+
+      - name: Fetch live GitHub stats & update README
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: Akashdeep-bit-gif
+        run: |
+          node -e '
+          const https = require("https");
+          const fs = require("fs");
+          function ghRequest(p) {
+            return new Promise((resolve, reject) => {
+              const req = https.request({
+                hostname: "api.github.com",
+                path: p,
+                method: "GET",
+                headers: {
+                  "User-Agent": "profile-stats-updater",
+                  "Authorization": `Bearer ${process.env.GH_TOKEN}`,
+                  "Accept": "application/vnd.github+json"
+                }
+              }, res => {
+                let d = "";
+                res.on("data", c => d += c);
+                res.on("end", () => resolve(JSON.parse(d)));
+              });
+              req.on("error", reject);
+              req.end();
+            });
+          }
+          (async () => {
+            const user = await ghRequest(`/users/${process.env.USERNAME}`);
+            const repos = await ghRequest(`/users/${process.env.USERNAME}/repos?per_page=100&sort=updated`) ¢6öç7BF÷FÅ7F'2Ò&W÷2ç&VGV6R‚†Â"’Óâ²‡"ç7F&v¦W'5ö6÷VçBÇÂ’Â“°¢6öç7BF÷FÄf÷&·2Ò&W÷2ç&VGV6R‚†Â"’Óâ²‡"æf÷&·5ö6÷VçBÇÂ’Â“°¢6öç7BÆæt6÷VçG2Ò·Ó°¢f÷"†6öç7B"öb&W÷2’²–b‡"æÆæwVvR’Ææt6÷VçG5·"æÆæwVvUÒÒ†Ææt6÷VçG5·"æÆæwVvUÒÇÂ’²²Ð¢6öç7BF÷Ææw2Òö&¦V7BæVçG&–W2†Ææt6÷VçG2’ç6÷'B‚†Â"’Óâ%³ÒÒ³Ò’ç6Æ–6RƒÂR’æÖ‚…¶ÂÂ5Ò’Óâ¢¢G¶ÇÒ¢¢‚G¶7Ò–™f¦ö–â‚"+r"’ÇÂ%—F†öâ+r¦f67&—B+r5Â+r2²²#°¢6öç7B&V6VçE&W÷2Ò&W÷2ç6Æ–6RƒÂB’æÖ‡"ÓâÒ²G·"ææÖWÕÒ‚G·"æ‡FÖÅ÷W&ÇÒ’(	B¢G·"æÆæwVvRÇÂ$6öFR'Ò¢+rWFFVBÆG·"çWFFVEöBç6Æ–6RƒÂ—ÕÆ™f¦ö–â‚%Æâ"“°¢6öç7B7–æ6VDBÒæWrFFR‚’çFô•4õ7G&–ær‚’ç&WÆ6R‚%B"Â""’ç6Æ–6RƒÂb’²"UD2#°¢6öç7B&Æö6²ÒÂÒÒ5DE3¥5D%BÒÓåÆçÂV&Æ–2&W÷2ÂF÷FÂ7F'2ÂF÷FÂf÷&·2ÂF÷ÆæwVvW2ÅÆçÂ¢ÒÒÓ¢Â¢ÒÒÓ¢Â¢ÒÒÓ¢Â¢ÒÒÒÅÆçÂ¢ ‘íÕÍ•È¹ÁÕ‰±¥}É•Á½Íô¨¨ð€¨¨‘íÑ½Ñ…±MÑ…ÉÍô¨¨ð€¨¨${totalForks}** | ${topLangs} |\n\n**Recently Updated Repositories:**\n${recentRepos}\n\n<sub>Last auto-synced on **	ÜÞ[˜ÙY]JŠˆšXHÚ]XˆXÝ[ÛœÏÜÝX—KKHÕUÎ‘S‘KO˜Âˆ]™XYYHHœËœ™XYš[TÞ[˜Ê”‘PQQK›Y‹]ŽŠNÂˆ™XYYHH™XYYKœ™\XÙJÏKKHÕUÎ”ÕT•KO–×××JÏKKHÕUÎ‘S‘KO‹Ë›ØÚÊNÂˆœËÜš]Qš[TÞ[˜Ê”‘PQQK›Y‹™XYYJNÂˆJJ
+NÂˆ	Â‚ˆH˜[YNˆÛÛ[Z][™\Ú\]Y‘PQQBˆ[ŽˆˆÚ]ÛÛ™šYÈ\Ù\‹›˜[YH™Ú]X‹XXÝ[ÛœÖØ›ÝH‚ˆÚ]ÛÛ™šYÈ\Ù\‹™[XZ[NNŽŠÙÚ]X‹XXÝ[ÛœÖØ›ÝP\Ù\œË››Ü™\K™Ú]X‹˜ÛÛH‚ˆÚ]Y‘PQQK›YˆÚ]Y™ˆK\ÝYÙYK\]ZY]Ú]ÛÛ[Z][H˜ÚÜ™Nˆ]]Ë]\]HÚ]Xˆ›Ùš[HÝ]È‚ˆÚ]\Ú
